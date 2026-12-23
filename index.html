@@ -1,2 +1,132 @@
 # jorda-4k-under-Repository
-It is an test beta
+<!DOCTYPE html>
+
+<html lang="no">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>JORDA 4K</title>
+
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:#17251b;color:white;font-family:Arial;overflow:hidden;text-align:center}
+
+h1{margin:10px;font-size:27px;color:#8dff79}
+
+#game{display:block;width:100vw;height:68vh;background:#83c9e8;touch-action:none}
+
+#start{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);background:#37b94c;color:white;border:0;border-radius:14px;padding:18px 38px;font-size:25px;font-weight:bold}
+
+#controls{display:flex;justify-content:space-around;align-items:center;padding:10px;gap:7px}
+
+button{background:#315d3a;color:white;border:2px solid #8acb78;border-radius:12px;padding:13px 10px;font-size:15px}
+
+#stick{width:100px;height:100px;border-radius:50%;background:#ffffff33;border:3px solid #ffffff99;position:relative;touch-action:none}
+
+#nub{position:absolute;width:40px;height:40px;left:27px;top:27px;border-radius:50%;background:#fff9}
+
+#info{font-size:14px;padding:5px}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🌍 JORDA 4K</h1>
+
+<div id="info">Trykk START for å spille</div>
+
+<canvas id="game"></canvas>
+
+<button id="start">START SPILL</button>
+
+<div id="controls">
+
+<div id="stick"><div id="nub"></div></div>
+
+<div>
+
+<button onclick="gather()">🌳 HENT</button>
+
+<button onclick="build()">🧱 BYGG</button>
+
+<button onclick="jump()">⬆ HOPP</button>
+
+</div>
+
+</div>
+
+<script>
+
+const c=document.getElementById("game"),x=c.getContext("2d");
+
+let w,h,playing=false,px=0,py=0,wood=0,stone=0,buildings=[],trees=[],rocks=[],keys={},joyX=0,joyY=0;
+
+function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=c.clientHeight*devicePixelRatio}
+
+resize();onresize=resize;
+
+for(let i=0;i<35;i++){trees.push({x:Math.random()*3000-1500,y:Math.random()*2000-1000});rocks.push({x:Math.random()*3000-1500,y:Math.random()*2000-1000})}
+
+function draw(){
+
+if(!playing)return;
+
+x.fillStyle="#83c9e8";x.fillRect(0,0,w,h);
+
+let scale=devicePixelRatio,ox=w/2-px*scale,oy=h/2-py*scale;
+
+x.fillStyle="#65ad50";x.fillRect(0,oy,w,h-oy);
+
+x.strokeStyle="#529746";x.lineWidth=2*scale;
+
+for(let gx=-2000;gx<2000;gx+=100){x.beginPath();x.moveTo(ox+gx*scale,oy);x.lineTo(ox+gx*scale, h);x.stroke()}
+
+for(let gy=0;gy<2000;gy+=100){x.beginPath();x.moveTo(0,oy+gy*scale);x.lineTo(w,oy+gy*scale);x.stroke()}
+
+trees.forEach(t=>{let a=ox+t.x*scale,b=oy+t.y*scale;if(a>-50&&a<w+50&&b>oy-50&&b<h+50){x.fillStyle="#70452b";x.fillRect(a-5*scale,b,10*scale,30*scale);x.fillStyle="#176b35";x.beginPath();x.arc(a,b,22*scale,0,7);x.fill()}});
+
+rocks.forEach(r=>{let a=ox+r.x*scale,b=oy+r.y*scale;x.fillStyle="#777";x.beginPath();x.arc(a,b,13*scale,0,7);x.fill()});
+
+buildings.forEach(b=>{x.fillStyle="#b77b42";x.fillRect(ox+b.x*scale-18*scale,oy+b.y*scale-18*scale,36*scale,36*scale)});
+
+x.fillStyle="#2456d8";x.fillRect(w/2-12*scale,h/2-18*scale,24*scale,36*scale);
+
+x.fillStyle="white";x.fillRect(w/2-7*scale,h/2-12*scale,5*scale,5*scale);
+
+document.getElementById("info").textContent="🪵 "+wood+"  🪨 "+stone+"  |  JORDA 4K";
+
+requestAnimationFrame(draw)
+
+}
+
+function gather(){if(!playing)return;wood+=1;stone+=1}
+
+function build(){if(wood>=3&&stone>=2){wood-=3;stone-=2;buildings.push({x:px+40,y:py})}}
+
+function jump(){if(playing){py-=15;setTimeout(()=>py+=15,250)}}
+
+document.getElementById("start").onclick=()=>{playing=true;document.getElementById("start").style.display="none";draw()};
+
+onkeydown=e=>{keys[e.key.toLowerCase()]=true;if(e.key===" ")jump();if(e.key.toLowerCase()==="e")gather();if(e.key.toLowerCase()==="b")build()};
+
+onkeyup=e=>keys[e.key.toLowerCase()]=false;
+
+function move(){if(playing){px+=(joyX+(keys.d?1:0)-(keys.a?1:0))*3;py+=(joyY+(keys.s?1:0)-(keys.w?1:0))*3}requestAnimationFrame(move)}move();
+
+let stick=document.getElementById("stick"),nub=document.getElementById("nub");
+
+stick.onpointermove=e=>{if(e.buttons){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-50,dy=e.clientY-r.top-50;let len=Math.max(1,Math.hypot(dx,dy));joyX=dx/len;joyY=dy/len;nub.style.left=(27+joyX*25)+"px";nub.style.top=(27+joyY*25)+"px"}};
+
+stick.onpointerup=stick.onpointercancel=()=>{joyX=joyY=0;nub.style.left="27px";nub.style.top="27px"};
+
+</script>
+
+</body>
+
+</html>
